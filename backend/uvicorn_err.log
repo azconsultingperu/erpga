@@ -1,0 +1,214 @@
+INFO:     Started server process [17460]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+Error no controlado: Institución no encontrada para subdominio '127'
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 409, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+Error no controlado: Institución no encontrada para subdominio '127'
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 409, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+Error no controlado: Institución no encontrada para subdominio '127'
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 409, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+Error no controlado: Institución no encontrada para subdominio '127'
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 409, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+Error no controlado: Institución no encontrada para subdominio '127'
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 409, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\azcar\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\security_headers.py", line 48, in __call__
+    await self.app(scope, receive, _send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\rate_limit.py", line 54, in __call__
+    await self.app(scope, receive, send)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\middleware\tenant.py", line 31, in __call__
+    tenant_id = resolve_tenant_id(db, subdomain)
+  File "E:\PORTAFOLIO\erp-gestion-academica\backend\app\core\deps.py", line 34, in resolve_tenant_id
+    raise TenantNotFoundError(f"Institución no encontrada para subdominio '{subdomain}'")
+app.core.exceptions.TenantNotFoundError: Institución no encontrada para subdominio '127'

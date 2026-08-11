@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCore ERP · Personas / Admisión / Matrículas</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+</head>
+<body>
+  <div class="ec-app">
+    <aside class="ec-sidebar">
+      <div class="ec-brand">
+        <div class="logo"><i class="fa-solid fa-graduation-cap"></i></div>
+        <span class="brand-text">EduCore ERP</span>
+      </div>
+      <nav class="ec-nav">
+        <a href="index.html"><i class="fa-solid fa-gauge-high"></i><span>Panel</span></a>
+        <a href="config.html"><i class="fa-solid fa-gear"></i><span>Configuración</span></a>
+        <a href="modules.html" class="active"><i class="fa-solid fa-users"></i><span>Personas/Admisión/Matrículas</span></a>
+        <a href="login.html"><i class="fa-solid fa-right-from-bracket"></i><span>Salir</span></a>
+      </nav>
+    </aside>
+    <div class="ec-main">
+      <header class="ec-topbar">
+        <div class="ec-search"><i class="fa-solid fa-building-columns"></i><span id="tenantName">Institución</span></div>
+        <div class="ec-spacer"></div>
+        <button class="ec-icon-btn theme-toggle" id="themeToggle" title="Tema"><i class="fa-solid fa-moon"></i></button>
+      </header>
+      <main class="ec-content">
+        <div class="ec-breadcrumb">Módulos / <b>Personas · Admisión · Matrículas</b></div>
+        <div id="tabs" class="ec-grid" style="gap:8px;margin-bottom:16px;"></div>
+        <div class="ec-card span-12">
+          <div class="head">
+            <h3 id="entityTitle">—</h3>
+            <button class="ec-btn" style="width:auto;padding:8px 18px;" id="newBtn"><i class="fa-solid fa-plus"></i> Nuevo</button>
+          </div>
+          <div class="table-responsive">
+            <table class="ec-table" id="table"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;">
+    <div class="ec-login-card" style="max-width:480px;">
+      <h2 id="modalTitle">Nuevo</h2>
+      <form id="form"></form>
+      <div class="ec-error" id="formError"></div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="ec-btn" type="button" id="saveBtn">Guardar</button>
+        <button class="ec-btn" type="button" id="cancelBtn" style="background:var(--ec-text-muted);">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="assets/js/crud.js"></script>
+  <script src="assets/js/modules.js"></script>
+</body>
+</html>

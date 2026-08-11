@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCore ERP · Panel</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+</head>
+<body>
+  <div class="ec-app" id="app">
+    <!-- Sidebar -->
+    <aside class="ec-sidebar">
+      <div class="ec-brand">
+        <div class="logo"><i class="fa-solid fa-graduation-cap"></i></div>
+        <span class="brand-text">EduCore ERP</span>
+      </div>
+      <nav class="ec-nav" id="nav">
+        <a href="#" class="active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Panel</span></a>
+        <div class="section">Académico</div>
+        <a href="#" data-view="admission"><i class="fa-solid fa-clipboard-user"></i><span>Admisión</span></a>
+        <a href="#" data-view="enrollment"><i class="fa-solid fa-user-plus"></i><span>Matrículas</span></a>
+        <a href="academic.html" data-view="academic"><i class="fa-solid fa-book-open"></i><span>Académico</span></a>
+        <a href="#" data-view="evaluation"><i class="fa-solid fa-clipboard-check"></i><span>Evaluaciones</span></a>
+        <a href="#" data-view="attendance"><i class="fa-solid fa-calendar-check"></i><span>Asistencia</span></a>
+        <div class="section">Operaciones</div>
+        <a href="operations.html" data-view="treasury"><i class="fa-solid fa-money-bill-wave"></i><span>Tesorería</span></a>
+        <a href="#" data-view="library"><i class="fa-solid fa-book"></i><span>Biblioteca</span></a>
+        <a href="#" data-view="reports"><i class="fa-solid fa-chart-pie"></i><span>Reportes</span></a>
+        <a href="#" data-view="communication"><i class="fa-solid fa-comments"></i><span>Comunicación</span></a>
+        <div class="section">Sistema</div>
+        <a href="modules.html" data-view="people"><i class="fa-solid fa-users"></i><span>Personas</span></a>
+        <a href="config.html" data-view="config"><i class="fa-solid fa-gear"></i><span>Configuración</span></a>
+        <a href="#" data-view="security"><i class="fa-solid fa-shield-halved"></i><span>Seguridad</span></a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <div class="ec-main">
+      <header class="ec-topbar">
+        <button class="toggle" id="toggleSidebar"><i class="fa-solid fa-bars"></i></button>
+        <div class="ec-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Búsqueda global (estudiantes, pagos, cursos)…" />
+        </div>
+        <div class="ec-spacer"></div>
+        <button class="ec-icon-btn theme-toggle" id="themeToggle" title="Cambiar tema">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button class="ec-icon-btn" title="Notificaciones">
+          <i class="fa-solid fa-bell"></i><span class="badge">3</span>
+        </button>
+        <div class="ec-profile">
+          <div class="ec-avatar" id="avatar">A</div>
+          <div class="meta">
+            <div id="userName">—</div>
+            <small id="userRole">—</small>
+          </div>
+          <button class="ec-icon-btn ec-logout" id="logoutBtn" title="Cerrar sesión">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="ec-content">
+        <div class="ec-breadcrumb">Inicio / <b id="crumb">Panel</b></div>
+
+        <section id="view-dashboard">
+          <div class="ec-grid" id="kpis"></div>
+          <div class="ec-grid" style="margin-top:18px;">
+            <div class="ec-card span-8">
+              <div class="head"><h3>Recaudación por mes</h3><span class="ec-pill pill-green">6 meses</span></div>
+              <canvas id="chartEnrollments" height="110"></canvas>
+            </div>
+            <div class="ec-card span-4">
+              <div class="head"><h3>Estado de pensiones</h3></div>
+              <canvas id="chartCareers" height="220"></canvas>
+            </div>
+            <div class="ec-card span-6">
+              <div class="head"><h3>Promedio por sección</h3></div>
+              <canvas id="chartFinance" height="120"></canvas>
+            </div>
+            <div class="ec-card span-6">
+              <div class="head"><h3>Últimos movimientos</h3><span class="ec-pill pill-amber">Tiempo real</span></div>
+              <table class="ec-table">
+                <thead><tr><th>Estudiante</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead>
+                <tbody id="movements"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-placeholder" style="display:none;">
+          <div class="ec-card span-12">
+            <h3 id="ph-title">Módulo</h3>
+            <p style="color:var(--ec-text-muted)">Este módulo se implementa en la siguiente fase del desarrollo.
+               La arquitectura y los permisos RBAC ya están listos para integrarlo sin acoplamiento.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

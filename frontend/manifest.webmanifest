@@ -1,0 +1,13 @@
+{
+  "name": "EduCore ERP - Sistema Integral de Gestión Académica",
+  "short_name": "EduCore ERP",
+  "description": "Plataforma SaaS multi-tenant para la gestión académica de instituciones educativas.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0d6efd",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

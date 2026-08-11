@@ -1,0 +1,6 @@
+[INFO] Tenant demo ya existe.
+INFO:     127.0.0.1:62075 - "GET /health HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:62076 - "GET /health HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63651 - "GET /health HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63652 - "GET /health HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63657 - "GET /health HTTP/1.1" 500 Internal Server Error
