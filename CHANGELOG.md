@@ -2,6 +2,20 @@
 
 Registro de fases del desarrollo. Versión actual: **1.0.0**.
 
+## Corrección CI — 2026-08-11
+
+### Fixed
+- `.github/workflows/ci.yml`: actualizadas `actions/checkout` de v4 a **v5** y
+  `actions/setup-python` de v5 a **v6** (ambas migran su runtime de Node.js 20 a
+  Node.js 24, eliminando el warning de deprecación de Node 20 en los runners).
+  Cambio de runtime puro, sin cambios de comportamiento ni de inputs.
+- `backend/pytest.ini`: añadido `pythonpath = .` para corregir
+  `ModuleNotFoundError: No module named 'app'` al cargar `tests/conftest.py` en
+  CI. Con pytest en modo `prepend` y sin `tests/__init__.py`, el directorio
+  `backend/` no entraba en `sys.path` al ejecutar `pytest -q` (CWD=backend);
+  ahora el rootdir se inserta antes de importar el conftest. Verificado:
+  **36 tests pasan** con el comando de CI.
+
 ## Actualización de documentación — 2026-08-11
 
 ### Added
