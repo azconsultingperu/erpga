@@ -1,4 +1,4 @@
-# Plan de Pruebas — EduCore ERP (Fase 1)
+# Plan de Pruebas: EduCore ERP (Fase 1)
 
 ## 1. Pruebas de seguridad (QA + Ciberseguridad)
 - [ ] Login con credenciales válidas retorna tokens.

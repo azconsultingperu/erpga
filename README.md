@@ -1,17 +1,16 @@
-# EduCore ERP - Sistema Integral de Gestión Académica
+# EduCore ERP - Gestión académica (SaaS multi-tenant)
 
-Plataforma **SaaS Multi-Tenant** para instituciones educativas: admisión,
-matrículas, académico, evaluación, asistencia, tesorería, biblioteca, reportes
-y comunicación en una sola aplicación. Desarrollada bajo Clean Architecture,
-DDD y SOLID.
+Aplicación para instituciones educativas: admisión, matrículas, académico,
+evaluación, asistencia, tesorería, biblioteca, reportes y comunicación en un
+solo sistema. Sigue Clean Architecture, DDD y SOLID.
 
-## Filosofía de ingeniería
+## Principios de diseño
 
-- **Clean Architecture**: separación estricta entre Presentation, Application, Domain e Infrastructure.
-- **Multi-Tenant seguro**: aislamiento lógico de datos por institución (sin contaminación cruzada).
-- **Seguridad por diseño**: JWT + Refresh Tokens, RBAC, rate limiting, auditoría, hashing Bcrypt.
-- **Escalable**: PostgreSQL + Redis + S3-compatible, preparado para miles de usuarios concurrentes.
-- **Mantenible**: código limpio, tipado, DTOs (Pydantic), repositorios y servicios desacoplados.
+- **Clean Architecture**: capas Presentation, Application, Domain e Infrastructure separadas.
+- **Multi-tenant**: aislamiento lógico de datos por institución.
+- **Seguridad**: JWT + refresh tokens, RBAC, rate limiting, auditoría, hashing Bcrypt.
+- **Escalable**: PostgreSQL + Redis + almacenamiento S3-compatible.
+- **Mantenible**: código tipado, DTOs (Pydantic), repositorios y servicios desacoplados.
 
 ## Fases de desarrollo
 
@@ -36,10 +35,13 @@ DDD y SOLID.
 | 17   | Empaquetado y despliegue: API base relativa `/api` en el frontend (funciona detrás de Nginx sin CORS), `.dockerignore`, guía `docs/deployment.md` (Docker Compose + Nginx). El middleware de seguridad (CORS, cabeceras, rate-limit) ya estaba presente | ✅ Completada |
 | 18   | Comunicación real: `CommunicationService` con proveedor mock + endpoints `POST /{correo|sms|whatsapp|push}/{id}/enviar` (marca estado enviado / fecha). UI: acción "Enviar" en cada canal | ✅ Completada |
 | 19   | Pulido final: `Makefile` (install/test/run/docker-* /migrate/lint), `CHANGELOG.md`, y validación de `docker compose config` (sin errores) | ✅ Completada |
+| 20   | Cierre de la Fase 1: flujo MFA (2FA/TOTP) completo (setup/enable/disable + login en dos pasos), vista Seguridad en el frontend, y verificación estricta del tenant del token frente al de la request (403 si no coincide; 404 si el tenant no existe) | ✅ Completada |
+| 21   | Fase 2 - Ciclo de vida de la cuenta: recuperación de contraseña real (token expirable en Redis + proveedor mock + revocación de sesiones), gestión de sesiones activas (listar, revocar una, cerrar otras) y UI en login/Seguridad | ✅ Completada |
+| 22   | Fase 3 - Auditoría: registro de eventos de seguridad y cambios de datos (auth + CRUD), consulta con filtros (usuario/acción/entidad/fechas) y paginación, exportación CSV/JSON y vista en Seguridad | ✅ Completada |
 
 ## Stack
 
-- **Backend**: Python 3.11–3.14 · FastAPI 0.115.6 · Uvicorn 0.34.0 · SQLAlchemy 2.0.36 · Alembic 1.14.0 · Pydantic 2.10.4 + pydantic-settings 2.7.1 · PyJWT 2.10.1 + python-jose 3.3.0 · Passlib/Bcrypt · SlowAPI 0.1.9
+- **Backend**: Python 3.11-3.14 · FastAPI 0.115.6 · Uvicorn 0.34.0 · SQLAlchemy 2.0.36 · Alembic 1.14.0 · Pydantic 2.10.4 + pydantic-settings 2.7.1 · PyJWT 2.10.1 + python-jose 3.3.0 · Passlib/Bcrypt · SlowAPI 0.1.9
   - _Python de referencia_: la imagen Docker usa `python:3.13-slim`; CI corre en 3.11; desarrollado y probado localmente en 3.14. El pin `psycopg[binary]==3.2.12` incluye wheels para las tres versiones (no requiere compiladores).
 - **Datos**: PostgreSQL 16 (`postgres:16-alpine`) · Redis 7 (`redis:7-alpine`) · almacenamiento S3-compatible vía boto3 1.35.99
 - **Frontend**: HTML5 · CSS3 · JavaScript (ES2026) · Font Awesome 6.5.2 · animate.css 4.1.1 · Chart.js 4.4.3 · SweetAlert2 11
@@ -90,7 +92,28 @@ backend (FastAPI/Uvicorn) y Nginx (sirve el SPA y proxea `/api`).
 
 > Siembra definida en `backend/app/seed/init.py`: crea la institución
 > "Institución Demo EduCore" (RUC `20123456789`, plan `enterprise`) con un
-> único usuario superusuario. No existen otros usuarios semilla.
+> único usuario superusuario. No existen otros usuarios semilla. El 2FA está
+> desactivado por defecto; se activa desde la vista **Seguridad** del panel.
+
+## Autenticación en dos pasos (MFA/TOTP)
+
+El sistema incluye 2FA vía TOTP (RFC 6238, compatible con Google Authenticator
+y apps similares):
+
+- `POST /api/auth/mfa/setup`: genera un secreto y su URI `otpauth://` (requiere token).
+- `POST /api/auth/mfa/enable`: confirma el secreto con un código y activa el 2FA.
+- `POST /api/auth/mfa/disable`: desactiva el 2FA (exige un código válido).
+- Login en dos pasos: si el usuario tiene 2FA activo, `POST /api/auth/login`
+  responde `mfa_required: true` + `mfa_token`, y `POST /api/auth/mfa/verify`
+  cambia ese token + código por los tokens finales. El frontend guía al
+  usuario por `mfa.html`.
+
+## Seguridad multi-tenant
+
+Además del aislamiento por `tenant_id` y el filtro global del repositorio,
+`get_current_user` valida que el `tid` del JWT coincida con el tenant resuelto
+por la request (`X-Tenant-Subdomain`/Host): si no coinciden responde `403`, y
+si el tenant no existe el middleware devuelve `404` JSON (sin filtrar a 500).
 
 ## Ejecución local (sin Docker)
 
@@ -98,7 +121,7 @@ backend (FastAPI/Uvicorn) y Nginx (sirve el SPA y proxea `/api`).
 > `pydantic-settings` y carga `env_file=".env"` relativo al directorio de
 > trabajo. `SECRET_KEY` y `DATABASE_URL` son obligatorias (fail-fast).
 
-1. **Requisitos previos**: Python 3.11–3.14 y Git.
+1. **Requisitos previos**: Python 3.11-3.14 y Git.
 2. **Clonar el repositorio** y entrar en `backend/`.
 3. **Crear y activar el entorno virtual**:
 
@@ -184,11 +207,13 @@ inyectan desde `.env` para levantar el contenedor de PostgreSQL (defaults
 
 ## Pruebas y CI
 
-Suite de 36 pruebas (pytest 8.3.4 + httpx) en `backend/tests/`. Usan SQLite en
-archivo y Redis tolerante a fallos, por lo que **no requieren dependencias
+Suite de **58 pruebas** (pytest 8.3.4 + httpx) en `backend/tests/`. Usan SQLite
+en archivo y Redis tolerante a fallos, por lo que **no requieren dependencias
 externas**. Cubren: autenticación/JWT, bloqueo por intentos fallidos,
-aislamiento multi-tenant (crítico), RBAC, búsqueda/orden/paginación,
-exportación, tesorería, biblioteca, evaluación, reportes y comunicación.
+aislamiento multi-tenant (crítico), RBAC, flujo MFA/TOTP con token de segundo
+paso de un solo uso y validación estricta de tenant, recuperación de contraseña
+y sesiones activas, auditoría (consulta con filtros y exportación), búsqueda/
+orden/paginación, tesorería, biblioteca, evaluación, reportes y comunicación.
 
 ```bash
 # Desde backend/ (con venv activado y deps de desarrollo instaladas)

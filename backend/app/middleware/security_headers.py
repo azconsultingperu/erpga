@@ -1,10 +1,10 @@
 """Middleware de cabeceras de seguridad (defense in depth).
 
-Mitiga XSS, clickjacking, MIME sniffing y refuerza transporte seguro.
+Mitiga XSS, clickjacking y MIME sniffing, y refuerza el transporte seguro.
 En producción HSTS debe tener max-age alto y preload.
 
-Implementado como middleware ASGI nativo (no ``BaseHTTPMiddleware``) para
-preservar la propagación de ``contextvars`` entre el middleware y el endpoint.
+Usa middleware ASGI nativo (no ``BaseHTTPMiddleware``) para preservar la
+propagación de ``contextvars`` entre el middleware y el endpoint.
 """
 from __future__ import annotations
 

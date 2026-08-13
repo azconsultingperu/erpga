@@ -1,7 +1,7 @@
 """Excepciones de dominio y de aplicación con códigos estandarizados.
 
-Justificación: excepciones tipadas permiten mapear a códigos HTTP coherentes
-y respuestas JSON uniformes para el frontend y consumidores de la API.
+Cada excepción tipada se mapea a un código HTTP y a una respuesta JSON
+uniforme para el frontend y los consumidores de la API.
 """
 from __future__ import annotations
 

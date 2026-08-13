@@ -1,7 +1,7 @@
-"""DTOs / esquemas de respuesta estándar (envelope consistente).
+"""Esquemas de respuesta estándar (envelope consistente).
 
-Justificación: un sobre de respuesta uniforme facilita el consumo por el
-frontend y reduce acoplamiento (cumple contrato API estable).
+Un sobre de respuesta uniforme facilita el consumo por el frontend y
+mantiene un contrato API estable.
 """
 from __future__ import annotations
 

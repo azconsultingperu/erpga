@@ -1,8 +1,8 @@
 """Catálogo de permisos y roles por defecto (RBAC).
 
-Justificación: definir permisos granularmente por módulo permite un control
-de acceso fino y auditable. Los roles por defecto cubren los tipos de usuario
-solicitados. Se siembran al crear una institución (tenant).
+Los permisos se definen por módulo:acción para un control de acceso fino y
+auditable. Los roles por defecto cubren los tipos de usuario solicitados.
+Se siembran al crear una institución (tenant).
 """
 from __future__ import annotations
 

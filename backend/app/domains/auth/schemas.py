@@ -17,6 +17,29 @@ class TokenResponse(BaseModel):
     expires_in: int
 
 
+class LoginResponse(BaseModel):
+    mfa_required: bool = False
+    mfa_token: str | None = None
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_type: str = "bearer"
+    expires_in: int | None = None
+
+
+class MfaSetupResponse(BaseModel):
+    secret: str
+    otpauth_url: str
+
+
+class MfaCodeRequest(BaseModel):
+    code: str
+
+
+class MfaVerifyRequest(BaseModel):
+    mfa_token: str
+    code: str
+
+
 class RefreshRequest(BaseModel):
     refresh_token: str
 
@@ -29,3 +52,7 @@ class RecoverRequest(BaseModel):
 class RecoverConfirm(BaseModel):
     token: str
     new_password: str
+
+
+class SessionRevokeRequest(BaseModel):
+    keep_jti: str

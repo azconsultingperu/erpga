@@ -1,4 +1,4 @@
-# Estructura del repositorio — EduCore ERP
+# Estructura del repositorio: EduCore ERP
 
 Mapa técnico para mantener y desarrollar el proyecto. Cada carpeta y archivo
 mencionado existe en el working tree; si algo se mueve, actualiza este documento

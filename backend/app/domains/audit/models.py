@@ -1,7 +1,7 @@
 """Modelo de Auditoría (tenant-scoped).
 
-Registra acciones críticas para cumplimiento y trazabilidad (pilar de
-seguridad empresarial). Se escribe vía el servicio de auditoría.
+Registra acciones críticas para cumplimiento y trazabilidad. Se escribe vía
+el servicio de auditoría.
 """
 from __future__ import annotations
 

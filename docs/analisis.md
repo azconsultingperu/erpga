@@ -1,4 +1,4 @@
-# Documento de Análisis — EduCore ERP
+# Documento de Análisis: EduCore ERP
 
 ## 1. Contexto y problema
 Las instituciones educativas (colegios, institutos, CETPRO, academias, universidades)

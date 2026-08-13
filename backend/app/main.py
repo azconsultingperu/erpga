@@ -30,6 +30,7 @@ from app.domains.treasury.router import ROUTERS as treasury_routers
 from app.domains.library.router import ROUTERS as library_routers
 from app.domains.reports.router import ROUTERS as reports_routers
 from app.domains.communication.router import ROUTERS as communication_routers
+from app.domains.audit.router import router as audit_router
 from app.seed.init import init_db
 
 settings = get_settings()
@@ -44,7 +45,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.project_name,
     version="1.0.0",
-    description="EduCore ERP - Sistema Integral de Gestión Académica (SaaS Multi-Tenant)",
+    description="EduCore ERP - Gestión académica (SaaS multi-tenant)",
     openapi_url=f"{settings.api_prefix}/openapi.json",
     docs_url="/docs",
     lifespan=lifespan,
@@ -93,6 +94,8 @@ for _r in reports_routers:
     app.include_router(_r, prefix=f"{API_PREFIX}/reports")
 for _r in communication_routers:
     app.include_router(_r, prefix=f"{API_PREFIX}/communication")
+
+app.include_router(audit_router, prefix=API_PREFIX)
 
 register_exception_handlers(app)
 

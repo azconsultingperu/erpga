@@ -92,11 +92,103 @@
           </div>
         </section>
 
+        <section id="view-security" style="display:none;">
+          <div class="ec-card span-12">
+            <div class="head"><h3>Seguridad de la cuenta</h3><span class="ec-pill pill-blue">Fase 1</span></div>
+            <div style="margin-top:4px;color:var(--ec-text-muted);font-size:13.5px;line-height:1.6;">
+              Autenticación en dos pasos (TOTP) y control de la sesión. La contraseña se verifica y los intentos
+              fallidos se bloquean en el backend en cada login.
+            </div>
+          </div>
+
+          <div class="ec-card span-6" style="margin-top:16px;">
+            <div class="head"><h3>Autenticación en dos pasos (2FA)</h3></div>
+            <p style="color:var(--ec-text-muted);font-size:13px;line-height:1.6;margin:0 0 14px;" id="mfaStatus">
+              Estado: consultando…
+            </p>
+            <button class="ec-btn" id="mfaSetupBtn" style="width:auto;height:40px;padding:0 18px;">Configurar 2FA</button>
+            <div id="mfaPanel" style="display:none;margin-top:14px;">
+              <p style="color:var(--ec-text-muted);font-size:13px;line-height:1.6;margin:0 0 10px;">
+                Escanea este código con Google Authenticator o cualquier app TOTP:
+              </p>
+              <div style="padding:12px;border:1px dashed var(--ec-border);border-radius:9px;background:var(--ec-bg);">
+                <code id="mfaSecret" style="font-size:12.5px;word-break:break-all;"></code>
+              </div>
+              <div class="ec-field" style="margin-top:12px;">
+                <label for="mfaCode">Código de confirmación (6 dígitos)</label>
+                <input class="ec-input" id="mfaCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" style="padding:0 14px;" />
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button class="ec-btn" id="mfaConfirmBtn" style="width:auto;height:40px;padding:0 18px;">Activar</button>
+                <button class="ec-btn" id="mfaCancelBtn" style="width:auto;height:40px;padding:0 18px;background:#6c757d;">Cancelar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ec-card span-6" style="margin-top:16px;">
+            <div class="head"><h3>Sesiones activas</h3></div>
+            <p style="color:var(--ec-text-muted);font-size:13px;line-height:1.6;margin:0 0 14px;">
+              Tokens JWT: acceso de corta duración (15 min) y refresco revocable (30 días). Cerrar sesión revoca el
+              refresh token en el servidor.
+            </p>
+            <div id="sessionsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+            <div style="display:flex;gap:10px;">
+              <button class="ec-btn" id="secLogoutBtn" style="width:auto;height:40px;padding:0 18px;background:#dc3545;">Cerrar sesión</button>
+              <button class="ec-btn" id="secRevokeOthersBtn" style="width:auto;height:40px;padding:0 18px;">Cerrar otras sesiones</button>
+            </div>
+          </div>
+
+          <div class="ec-card span-12" style="margin-top:16px;">
+            <div class="head"><h3>Registro de auditoría</h3><span class="ec-pill pill-blue">Fase 3</span></div>
+            <div style="margin-top:4px;color:var(--ec-text-muted);font-size:13.5px;line-height:1.6;">
+              Eventos de seguridad y cambios de datos registrados por el backend. Usa los filtros para acotar y
+              exporta a CSV o JSON.
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;" id="auditFilters">
+              <input class="ec-input" id="auditQ" type="text" placeholder="Buscar acción / entidad" style="flex:1;min-width:180px;padding:0 14px;height:40px;" />
+              <input class="ec-input" id="auditAction" type="text" placeholder="Acción (ej. auth.login)" style="flex:1;min-width:160px;padding:0 14px;height:40px;" />
+              <input class="ec-input" id="auditEntity" type="text" placeholder="Entidad" style="flex:1;min-width:120px;padding:0 14px;height:40px;" />
+              <input class="ec-input" id="auditFrom" type="date" style="flex:0 0 auto;padding:0 12px;height:40px;" />
+              <input class="ec-input" id="auditTo" type="date" style="flex:0 0 auto;padding:0 12px;height:40px;" />
+              <button class="ec-btn" id="auditFilterBtn" style="width:auto;height:40px;padding:0 18px;">Filtrar</button>
+              <button class="ec-btn" id="auditClearBtn" style="width:auto;height:40px;padding:0 18px;background:#6c757d;">Limpiar</button>
+              <div style="flex:1;"></div>
+              <button class="ec-btn" id="auditExportCsv" style="width:auto;height:40px;padding:0 18px;">Exportar CSV</button>
+              <button class="ec-btn" id="auditExportJson" style="width:auto;height:40px;padding:0 18px;">Exportar JSON</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="ec-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                    <th>Entidad</th>
+                    <th>IP</th>
+                    <th>Detalle</th>
+                  </tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+            <div id="auditEmpty" style="display:none;color:var(--ec-text-muted);font-size:13px;padding:14px 0;">
+              No hay registros que coincidan con los filtros.
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+              <span id="auditMeta" style="color:var(--ec-text-muted);font-size:12.5px;"></span>
+              <div style="display:flex;gap:8px;">
+                <button class="ec-btn" id="auditPrev" style="width:auto;height:34px;padding:0 14px;background:#6c757d;">Anterior</button>
+                <button class="ec-btn" id="auditNext" style="width:auto;height:34px;padding:0 14px;">Siguiente</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="view-placeholder" style="display:none;">
           <div class="ec-card span-12">
             <h3 id="ph-title">Módulo</h3>
             <p style="color:var(--ec-text-muted)">Este módulo se implementa en la siguiente fase del desarrollo.
-               La arquitectura y los permisos RBAC ya están listos para integrarlo sin acoplamiento.</p>
+               La arquitectura y los permisos RBAC ya están listos para integrarlo.</p>
           </div>
         </section>
       </main>

@@ -1,6 +1,6 @@
 """Manejadores de excepciones globales.
 
-Traducen errores de dominio a respuestas JSON uniformes y registran
+Traducen errores de dominio a respuestas JSON uniformes y registran los
 errores inesperados para observabilidad.
 """
 from __future__ import annotations

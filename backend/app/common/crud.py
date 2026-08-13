@@ -2,7 +2,7 @@
 
 Genera los endpoints listar / crear / obtener / actualizar / eliminar / exportar
 para cualquier entidad tenant-scoped, aplicando permisos RBAC y aislamiento de
-datos. Compartido por todos los módulos del sistema.
+datos. Lo comparten todos los módulos del sistema.
 """
 from __future__ import annotations
 
@@ -12,15 +12,16 @@ import json
 from datetime import date, datetime
 from decimal import Decimal
 
-from fastapi import APIRouter, Body, Depends, Query
+from fastapi import APIRouter, Body, Depends, Query, Request
 from fastapi.responses import Response
 from sqlalchemy import String, select
 from sqlalchemy.orm import Session
 
-from app.core.deps import RequirePermission, get_tenant
+from app.core.deps import RequirePermission, get_tenant, get_current_user
 from app.core.exceptions import NotFoundError
 from app.common.repository import BaseRepository
 from app.common.response import ApiResponse
+from app.domains.users.models import User
 from app.infrastructure.db.session import get_db
 
 
@@ -37,6 +38,24 @@ def _to_row(model, obj) -> dict:
         else:
             row[col.name] = v
     return row
+
+
+def _audit(db: Session, user: User, request: Request, action: str, entity: str, entity_id: int | None = None, metadata: dict | None = None) -> None:
+    """Escribe un registro de auditoría sin abortar la operación principal."""
+    try:
+        from app.domains.audit.service import AuditService
+
+        AuditService(db).log(
+            user_id=user.id,
+            action=action,
+            entity=entity,
+            entity_id=entity_id,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent"),
+            metadata=metadata,
+        )
+    except Exception:
+        db.rollback()
 
 
 def build_crud_router(model, create_schema, update_schema, out_schema, prefix: str, label: str, module: str = "config"):
@@ -85,8 +104,10 @@ def build_crud_router(model, create_schema, update_schema, out_schema, prefix: s
 
     @router.post("", response_model=ApiResponse[out_schema], status_code=201)
     def create_item(
+        request: Request,
         payload: dict = Body(...),
         _: object = Depends(RequirePermission(f"{module}:create")),
+        user: User = Depends(get_current_user),
         db: Session = Depends(get_db),
         _t: int = Depends(get_tenant),
     ):
@@ -95,6 +116,8 @@ def build_crud_router(model, create_schema, update_schema, out_schema, prefix: s
         repo.add(obj)
         repo.commit()
         repo.refresh(obj)
+        _audit(db, user, request, f"{module}.create", label, getattr(obj, "id", None),
+               {"campos": sorted(create_schema(**payload).model_dump().keys())})
         return ApiResponse(message=f"{label} creado", data=out_schema.model_validate(obj))
 
     @router.get("/export")
@@ -139,8 +162,10 @@ def build_crud_router(model, create_schema, update_schema, out_schema, prefix: s
     @router.put("/{item_id}", response_model=ApiResponse[out_schema])
     def update_item(
         item_id: int,
+        request: Request,
         payload: dict = Body(...),
         _: object = Depends(RequirePermission(f"{module}:edit")),
+        user: User = Depends(get_current_user),
         db: Session = Depends(get_db),
         _t: int = Depends(get_tenant),
     ):
@@ -148,16 +173,20 @@ def build_crud_router(model, create_schema, update_schema, out_schema, prefix: s
         obj = repo.get(item_id)
         if not obj:
             raise NotFoundError(f"{label} no encontrado")
-        for field, value in update_schema(**payload).model_dump(exclude_unset=True).items():
+        changes = update_schema(**payload).model_dump(exclude_unset=True)
+        for field, value in changes.items():
             setattr(obj, field, value)
         repo.commit()
         repo.refresh(obj)
+        _audit(db, user, request, f"{module}.update", label, item_id, {"campos": sorted(changes.keys())})
         return ApiResponse(message=f"{label} actualizado", data=out_schema.model_validate(obj))
 
     @router.delete("/{item_id}", response_model=ApiResponse[None])
     def delete_item(
         item_id: int,
+        request: Request,
         _: object = Depends(RequirePermission(f"{module}:delete")),
+        user: User = Depends(get_current_user),
         db: Session = Depends(get_db),
         _t: int = Depends(get_tenant),
     ):
@@ -167,6 +196,7 @@ def build_crud_router(model, create_schema, update_schema, out_schema, prefix: s
             raise NotFoundError(f"{label} no encontrado")
         repo.delete(obj)
         repo.commit()
+        _audit(db, user, request, f"{module}.delete", label, item_id)
         return ApiResponse(message=f"{label} eliminado")
 
     return router

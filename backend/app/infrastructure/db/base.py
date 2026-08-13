@@ -1,10 +1,9 @@
 """Base declarativa de SQLAlchemy y utilidades de multi-tenancy.
 
-Decisión de aislamiento: se adopta el patrón "Shared Database, Shared Schema"
-con un discriminador `tenant_id` en todas las entidades con datos de
-institución, combinado con un filtro global a nivel de repositorio y un
-contexto de tenant inyectado por request. Esto garantiza que ninguna consulta
-cruze datos entre instituciones.
+Se usa el patrón "Shared Database, Shared Schema" con un discriminador
+`tenant_id` en todas las entidades con datos de institución, combinado con un
+filtro global a nivel de repositorio y un contexto de tenant inyectado por
+request. Ninguna consulta cruza datos entre instituciones.
 
 Para escalar a miles de tenants se documenta la migración a
 "Shared Database, Separate Schema" (esquema PostgreSQL por tenant) o RLS.

@@ -1,11 +1,11 @@
 """Rate limiting por IP (protección contra fuerza bruta y abuso).
 
-Usa Redis con ventana deslizante simple (contador por minuto). Se excluyen
-rutas de salud. Si Redis no está disponible, se aplica un fallback en memoria
-para no romper la disponibilidad (degradación elegante).
+Usa Redis con ventana deslizante simple (contador por minuto). Excluye rutas de
+salud. Si Redis no está disponible, aplica un fallback en memoria para no
+romper la disponibilidad.
 
-Implementado como middleware ASGI nativo (no ``BaseHTTPMiddleware``) para
-preservar la propagación de ``contextvars`` entre el middleware y el endpoint.
+Usa middleware ASGI nativo (no ``BaseHTTPMiddleware``) para preservar la
+propagación de ``contextvars`` entre el middleware y el endpoint.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ class RateLimitMiddleware:
         ident = client[0] if client else "anon"
         if not _allowed(ident, settings.rate_limit_per_minute):
             response = Response(
-                content='{"success":false,"code":"RATE_LIMITED","message":"Demasiadas solicitudes. Intente mas tarde."}',
+                content='{"success":false,"code":"RATE_LIMITED","message":"Demasiadas solicitudes. Intente más tarde."}',
                 status_code=429,
                 media_type="application/json",
             )

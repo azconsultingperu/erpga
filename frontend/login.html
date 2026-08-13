@@ -235,11 +235,11 @@
 
       <div class="ec-brand-body">
         <h1>Gestión académica <em>todo en uno</em>, para tu institución.</h1>
-        <p>Admisión, matrículas, notas, asistencias, tesorería y biblioteca en una única plataforma multi-tenant.</p>
+        <p>Admisión, matrículas, notas, asistencias, tesorería y biblioteca en una sola plataforma multi-tenant.</p>
         <ul class="ec-brand-points">
           <li><i class="fa-solid fa-check"></i> Multi-tenant con aislamiento total</li>
           <li><i class="fa-solid fa-check"></i> Roles y permisos por institución</li>
-          <li><i class="fa-solid fa-check"></i> Exportación de datos (CSV / Excel)</li>
+          <li><i class="fa-solid fa-check"></i> Exportación de datos (CSV / JSON)</li>
         </ul>
 
         <div class="ec-dash">
@@ -273,7 +273,7 @@
 
       <div class="ec-card">
         <h1>Bienvenido de nuevo</h1>
-        <p class="ec-muted">Ingresa con tus credenciales institucionales</p>
+        <p class="ec-muted" id="loginSub">Ingresa con tus credenciales institucionales</p>
 
         <form id="loginForm" novalidate>
           <div class="ec-field">
@@ -303,7 +303,7 @@
 
           <div class="ec-row">
             <label><input type="checkbox" id="remember" checked /> Recordarme</label>
-            <a href="#" onclick="return false;">¿Olvidaste tu contraseña?</a>
+            <a href="#" id="forgotLink">¿Olvidaste tu contraseña?</a>
           </div>
 
           <button class="ec-btn" id="submitBtn" type="submit">
@@ -312,6 +312,53 @@
           </button>
 
           <div class="ec-error" id="error"></div>
+        </form>
+
+        <!-- Recuperación de contraseña -->
+        <form id="recoverForm" style="display:none;" novalidate>
+          <div class="ec-field">
+            <label for="recoverEmail">Correo institucional</label>
+            <div class="ec-wrap">
+              <i class="fa-solid fa-envelope"></i>
+              <input class="ec-input" id="recoverEmail" type="email" placeholder="usuario@tucolegio.edu" autocomplete="email" />
+            </div>
+          </div>
+          <div class="ec-field">
+            <label for="recoverTenant">Institución</label>
+            <div class="ec-wrap">
+              <i class="fa-solid fa-building-columns"></i>
+              <input class="ec-input" id="recoverTenant" type="text" placeholder="demo" value="demo" autocomplete="off" />
+            </div>
+          </div>
+          <button class="ec-btn" id="recoverRequestBtn" type="submit">
+            <span class="spinner"></span>
+            <span>Enviar enlace de recuperación</span>
+          </button>
+          <div class="ec-error" id="recoverError"></div>
+          <div class="ec-help" style="margin-top:14px;"><a href="#" id="backToLogin">Volver al inicio de sesión</a></div>
+        </form>
+
+        <form id="resetForm" style="display:none;" novalidate>
+          <div class="ec-field">
+            <label for="resetToken">Código de recuperación</label>
+            <div class="ec-wrap">
+              <i class="fa-solid fa-key"></i>
+              <input class="ec-input" id="resetToken" type="text" placeholder="código enviado por correo" autocomplete="off" />
+            </div>
+          </div>
+          <div class="ec-field">
+            <label for="newPassword">Nueva contraseña</label>
+            <div class="ec-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input class="ec-input" id="newPassword" type="password" placeholder="mínimo 8 caracteres" autocomplete="new-password" />
+            </div>
+          </div>
+          <button class="ec-btn" id="resetConfirmBtn" type="submit">
+            <span class="spinner"></span>
+            <span>Restablecer contraseña</span>
+          </button>
+          <div class="ec-error" id="resetError"></div>
+          <div class="ec-help" style="margin-top:14px;"><a href="#" id="backToLogin2">Volver al inicio de sesión</a></div>
         </form>
 
         <div class="ec-help">¿Necesitas ayuda? <a href="#" onclick="return false;">Contacta al soporte de tu institución</a></div>

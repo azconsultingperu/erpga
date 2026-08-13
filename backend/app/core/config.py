@@ -1,7 +1,7 @@
 """Configuración central de la aplicación (Pydantic Settings).
 
-Justificación: centralizar la configuración externa vía variables de entorno
-garantiza 12-factor app, separación de secretos y portabilidad entre entornos.
+La configuración se lee de variables de entorno (patrón 12-factor). Los
+secretos quedan fuera del código y el mismo build funciona en cualquier entorno.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 30
+    recovery_token_expire_minutes: int = 30
 
     database_url: str
     redis_url: str = "redis://localhost:6379/0"

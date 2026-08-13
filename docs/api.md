@@ -1,4 +1,4 @@
-# API REST — EduCore ERP
+# API REST: EduCore ERP
 
 Base URL: `/api` · Formato: JSON · Auth: `Authorization: Bearer <access_token>`
 Tenant: cabecera `X-Tenant-Subdomain` (o subdominio en Host).
@@ -6,11 +6,18 @@ Tenant: cabecera `X-Tenant-Subdomain` (o subdominio en Host).
 ## Autenticación
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| POST | /auth/login | Login → access + refresh token |
-| POST | /auth/refresh | Renovar access token |
+| POST | /auth/login | Login → access + refresh token (o `mfa_required` si 2FA activo) |
+| POST | /auth/mfa/setup | Generar secreto TOTP (autenticado) |
+| POST | /auth/mfa/enable | Activar 2FA confirmando un código TOTP |
+| POST | /auth/mfa/verify | Segundo paso del login: mfa_token + código → tokens |
+| POST | /auth/mfa/disable | Desactivar 2FA (exige código TOTP válido) |
+| POST | /auth/refresh | Renovar access token (revoca el refresh usado) |
 | POST | /auth/logout | Revocar refresh token |
-| POST | /auth/recover | Solicitar recuperación |
-| POST | /auth/recover/confirm | Confirmar nueva contraseña |
+| GET | /auth/sessions | Listar sesiones activas (autenticado) |
+| DELETE | /auth/sessions/{jti} | Revocar una sesión |
+| POST | /auth/sessions/revoke-others | Cerrar todas salvo la actual (`keep_jti`) |
+| POST | /auth/recover | Solicitar recuperación (token expirable en Redis) |
+| POST | /auth/recover/confirm | Confirmar nueva contraseña (revoca todas las sesiones) |
 
 **Login request**
 ```json
@@ -20,6 +27,27 @@ Tenant: cabecera `X-Tenant-Subdomain` (o subdominio en Host).
 ```json
 { "success": true, "message": "Inicio de sesión exitoso",
   "data": { "access_token": "...", "refresh_token": "...", "token_type": "bearer", "expires_in": 900 } }
+```
+
+## Auditoría
+| Método | Ruta | Permiso | Descripción |
+|--------|------|---------|-------------|
+| GET | /audit | security:view | Consultar el log con filtros y paginación |
+| GET | /audit/export | security:export | Exportar el log a CSV o JSON (`?format=csv\|json`) |
+
+**Parámetros de `GET /audit`** (todos opcionales):
+- `q`: búsqueda libre en acción/entidad/user-agent
+- `user_id`: filtrar por usuario
+- `action`: acción exacta (ej. `auth.login`, `config.create`)
+- `entity`: entidad (ej. `Alumno`, `Seccion`)
+- `fecha_desde` / `fecha_hasta`: rango de fechas (YYYY-MM-DD)
+- `sort` + `order` (`asc`/`desc`, por defecto `desc` por `created_at`)
+- `page` + `page_size` (≤200) para paginar
+
+**Ejemplo**
+```
+GET /api/audit?action=auth.login&fecha_desde=2026-08-01&page=1&page_size=50
+GET /api/audit/export?format=csv&entity=Seccion
 ```
 
 ## Tenants (onboarding SaaS)
@@ -106,7 +134,7 @@ correspondiente (`people:*` / `admission:*` / `enrollment:*`).
 
 Frontend: `modules.html` (pestañas Personas/Admisión/Matrículas).
 
-## Fase 5 — Tesorería, Biblioteca, Reportes, Comunicación
+## Tesorería, Biblioteca, Reportes, Comunicación
 Todas requieren token + cabecera de tenant y el permiso del módulo
 (`treasury:*` / `library:*` / `reports:*` / `communication:*`).
 
@@ -149,7 +177,7 @@ devuelve todos los registros (`meta: null`). El frontend muestra un paginador
 
 Frontend: `operations.html` (pestañas por entidad).
 
-## Fase 7 — Cálculos de dominio (endpoints de negocio)
+## Cálculos de dominio (endpoints de negocio)
 Requieren token + cabecera de tenant y el permiso correspondiente.
 
 | Módulo | Ruta | Descripción |
@@ -165,7 +193,7 @@ Requieren token + cabecera de tenant y el permiso correspondiente.
 | Reportes | `GET /api/reports/dashboard` | Panel: KPIs + estado de pensiones + promedio por sección + recaudación 6 meses + movimientos recientes |
 
 ## Resumen de tablas
-Fases 1–5: **63 tablas** tenant-scoped (rumbo al objetivo de >80 con
+Fases 1-5: **63 tablas** tenant-scoped (rumbo al objetivo de >80 con
 hardening de producción: índices compuestos, triggers, vistas de reportes y
 tablas de auditoría extendida).
 

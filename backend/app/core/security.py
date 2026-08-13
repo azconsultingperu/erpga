@@ -69,3 +69,53 @@ def create_random_token(length: int = 32) -> str:
     import secrets
 
     return secrets.token_urlsafe(length)
+
+
+def generate_mfa_secret(num_bytes: int = 20) -> str:
+    """Secreto base32 para TOTP (RFC 6238), compatible con apps autenticadoras."""
+    import base64
+    import secrets
+
+    return base64.b32encode(secrets.token_bytes(num_bytes)).decode().rstrip("=")
+
+
+def _totp_code(secret: str, counter: int, digits: int = 6) -> str:
+    """Genera el código TOTP de un contador dado (HMAC-SHA1, RFC 6238)."""
+    import base64
+    import hashlib
+    import hmac
+    import struct
+
+    padding = (8 - len(secret) % 8) % 8
+    key = base64.b32decode(secret + "=" * padding)
+    msg = struct.pack(">Q", counter)
+    digest = hmac.new(key, msg, hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    binary = struct.unpack(">I", digest[offset : offset + 4])[0] & 0x7FFFFFFF
+    return str(binary % (10**digits)).zfill(digits)
+
+
+def verify_totp(secret: str, code: str, window_steps: int = 1) -> bool:
+    """Valida un código TOTP contra el secreto, con una ventana de ±N pasos."""
+    import hmac
+    import time
+
+    if not code or not secret:
+        return False
+    now = int(time.time())
+    step = 30
+    for i in range(-window_steps, window_steps + 1):
+        expected = _totp_code(secret, now // step + i)
+        if hmac.compare_digest(expected, code):
+            return True
+    return False
+
+
+def totp_provisioning_uri(secret: str, account: str, issuer: str = "EduCore ERP") -> str:
+    """URI de aprovisionamiento (código QR) para apps como Google Authenticator."""
+    from urllib.parse import quote
+
+    return (
+        f"otpauth://totp/{quote(issuer)}:{quote(account)}"
+        f"?secret={secret}&issuer={quote(issuer)}"
+    )

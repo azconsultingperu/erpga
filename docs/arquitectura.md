@@ -1,4 +1,4 @@
-# Arquitectura Técnica — EduCore ERP
+# Arquitectura Técnica: EduCore ERP
 
 ## Capas (Clean Architecture)
 ```
@@ -16,7 +16,7 @@ Principios aplicados:
 - **Repository Pattern**: `BaseRepository` aísla la persistencia.
 - **Dependency Injection**: FastAPI `Depends` para sesiones, tenant, usuario.
 - **DTO Pattern**: esquemas Pydantic de entrada/salida.
-- **RBAC**: roles → permisos granulares por módulo:acción.
+- **RBAC**: roles → permisos por módulo:acción.
 
 ## Multi-Tenancy
 - Cada institución = `tenants` (raíz). Subdominio resuelve el tenant.
@@ -34,7 +34,7 @@ Principios aplicados:
 ## Stack
 - Backend: Python 3.13, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2.
 - Datos: PostgreSQL 16, Redis 7.
-- Frontend: HTML5/CSS3/JS ES2026, Bootstrap 5, Chart.js, ApexCharts, FullCalendar.
+- Frontend: HTML5/CSS3/JS ES2026, Font Awesome 6.5.2, animate.css 4.1.1, Chart.js 4.4.3, SweetAlert2 11.
 - DevOps: Docker Compose, Nginx, PWA.
 
 ## Diagrama de componentes (texto)
@@ -71,4 +71,4 @@ Browser (PWA) ──HTTPS──> Nginx ──> FastAPI
 ### Patrón CRUD genérico
 `build_crud_router` genera listar/crear/obtener/actualizar/eliminar para cualquier
 entidad tenant-scoped, aplicando RBAC (`config:view/create/edit/delete`) y evitando
-repetición (DRY). Esto permite añadir nuevas entidades de catálogo en minutos.
+repetición (DRY). Así se agregan entidades de catálogo nuevas en minutos.

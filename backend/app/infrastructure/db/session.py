@@ -1,8 +1,7 @@
 """Conexión a PostgreSQL y gestión de sesiones.
 
-Justificación: SQLAlchemy 2.x con `psycopg` (pool de conexiones) y sesiones
-por request (pattern Unit of Work). El engine usa pool_pre_ping para evitar
-conexiones muertas en entornos cloud.
+SQLAlchemy 2.x con `psycopg` (pool de conexiones) y una sesión por request
+(Unit of Work). El engine usa `pool_pre_ping` para descartar conexiones muertas.
 """
 from __future__ import annotations
 

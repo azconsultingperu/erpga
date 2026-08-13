@@ -1,8 +1,8 @@
 """Datos semilla del módulo Configuración por tenant.
 
 Al crear una institución se siembran valores por defecto (turnos, modalidades,
-tipos de matrícula, ciclos, un periodo del año actual y sede central) para
-que el ERP esté operativo de inmediato.
+tipos de matrícula, ciclos, un periodo del año actual y sede central) para que
+el ERP quede operativo de inmediato.
 """
 from __future__ import annotations
 

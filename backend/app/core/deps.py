@@ -12,7 +12,7 @@ from typing import List
 
 from fastapi import Depends, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError
+import jwt
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -56,6 +56,7 @@ def get_tenant(
 
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
@@ -63,16 +64,27 @@ def get_current_user(
         raise UnauthorizedError("Token de acceso requerido")
     try:
         payload = decode_token(credentials.credentials)
-    except JWTError:
+    except jwt.PyJWTError:
         raise UnauthorizedError("Token inválido o expirado")
     if payload.get("type") != "access":
         raise UnauthorizedError("Token no es de acceso")
+    # Capturar el tenant que la request resolvió (TenantMiddleware / get_tenant)
+    # ANTES de que el token sobrescriba el contexto.
+    request_tenant = getattr(request.state, "tenant_id", None)
+    if request_tenant is None:
+        request_tenant = current_tenant_id.get()
     tid = payload.get("tid")
     if tid:
         current_tenant_id.set(tid)
     user = UserRepository(db).get(int(payload["sub"]))
     if not user or not user.is_active:
         raise UnauthorizedError("Usuario no válido")
+    # Verificación estricta del tenant: el token debe pertenecer al mismo
+    # tenant que la request resolvió (header X-Tenant-Subdomain / Host).
+    if request_tenant is not None and tid is not None and tid != request_tenant:
+        raise ForbiddenError(
+            "El token no pertenece a la institución de la solicitud"
+        )
     return user
 
 

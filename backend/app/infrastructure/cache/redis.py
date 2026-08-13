@@ -1,7 +1,7 @@
 """Cliente de Redis para cache, rate limiting y gestión de refresh tokens.
 
-Justificación: Redis desacopla el estado de sesión del backend, permitiendo
-escalar horizontalmente (varios workers) sin acoplar la memoria de proceso.
+Redis mantiene el estado de sesión fuera del proceso del backend, así varios
+workers pueden compartirlo sin depender de la memoria local.
 """
 from __future__ import annotations
 
@@ -49,19 +49,72 @@ def store_refresh_token(jti: str, user_id: int, ttl: int) -> None:
         pass
 
 
-def revoke_refresh_token(jti: str) -> None:
-    try:
-        redis_client.delete(f"refresh:{jti}")
-    except Exception:
-        pass
-
-
 def is_refresh_valid(jti: str) -> bool:
     try:
         return redis_client.exists(f"refresh:{jti}") == 1
     except Exception:
         # Redis caído -> no podemos verificar revocación: fail-open controlado.
         return True
+
+
+def store_session(jti: str, user_id: int, meta: dict, ttl: int) -> None:
+    """Registra la sesión en el índice por usuario (para listar/revocar)."""
+    try:
+        redis_client.hset(f"session:{user_id}:{jti}", mapping=meta)
+        redis_client.expire(f"session:{user_id}:{jti}", ttl)
+    except Exception:
+        pass
+
+
+def list_sessions(user_id: int) -> list[dict]:
+    """Devuelve las sesiones activas del usuario (una por jti de refresh)."""
+    sessions = []
+    try:
+        keys = redis_client.scan_iter(match=f"session:{user_id}:*", count=100)
+        for key in keys:
+            jti = key.decode() if isinstance(key, bytes) else key
+            jti = jti.rsplit(":", 1)[1]
+            meta = redis_client.hgetall(key)
+            meta = {k.decode() if isinstance(k, bytes) else k: (v.decode() if isinstance(v, bytes) else v) for k, v in meta.items()}
+            meta["jti"] = jti
+            sessions.append(meta)
+    except Exception:
+        pass
+    return sessions
+
+
+def revoke_session(jti: str, user_id: int | None = None) -> None:
+    """Revoca la sesión: borra el refresh token y el índice por usuario."""
+    try:
+        redis_client.delete(f"refresh:{jti}")
+    except Exception:
+        pass
+    if user_id is not None:
+        try:
+            redis_client.delete(f"session:{user_id}:{jti}")
+        except Exception:
+            pass
+
+
+def revoke_all_sessions(user_id: int, keep_jti: str | None = None) -> int:
+    """Revoca todas las sesiones del usuario, opcionalmente conservando una.
+
+    Devuelve cuántas sesiones se revocaron. Se usa al cambiar la contraseña.
+    """
+    revoked = 0
+    try:
+        keys = list(redis_client.scan_iter(match=f"session:{user_id}:*", count=100))
+        for key in keys:
+            jti = key.decode() if isinstance(key, bytes) else key
+            jti = jti.rsplit(":", 1)[1]
+            if keep_jti and jti == keep_jti:
+                continue
+            redis_client.delete(f"refresh:{jti}")
+            redis_client.delete(key)
+            revoked += 1
+    except Exception:
+        pass
+    return revoked
 
 
 def increment_rate_counter(key: str, window: int = 60) -> int:

@@ -72,6 +72,7 @@ const labels = {
   reports: "Reportes", communication: "Comunicación", people: "Personas", config: "Configuración",
   security: "Seguridad",
 };
+const realViews = new Set(["dashboard", "security"]);
 document.querySelectorAll("#nav a").forEach((a) => {
   a.addEventListener("click", (e) => {
     e.preventDefault();
@@ -81,8 +82,10 @@ document.querySelectorAll("#nav a").forEach((a) => {
     document.getElementById("crumb").textContent = labels[view] || view;
     const isDash = view === "dashboard";
     document.getElementById("view-dashboard").style.display = isDash ? "block" : "none";
-    document.getElementById("view-placeholder").style.display = isDash ? "none" : "block";
-    if (!isDash) document.getElementById("ph-title").textContent = labels[view];
+    document.getElementById("view-security").style.display = view === "security" ? "block" : "none";
+    document.getElementById("view-placeholder").style.display = (isDash || realViews.has(view)) ? "none" : "block";
+    if (!isDash && !realViews.has(view)) document.getElementById("ph-title").textContent = labels[view];
+    if (view === "security") loadSecurity();
   });
 });
 
@@ -177,3 +180,244 @@ async function loadDashboard() {
 
 loadProfile();
 loadDashboard();
+
+/* Vista Seguridad: gestión de 2FA (TOTP) */
+const mfa = {
+  status: document.getElementById("mfaStatus"),
+  panel: document.getElementById("mfaPanel"),
+  secretEl: document.getElementById("mfaSecret"),
+  codeEl: document.getElementById("mfaCode"),
+};
+
+async function loadSecurity() {
+  try {
+    const data = await apiGet("/users/me");
+    const u = data.data;
+    const enabled = !!u.mfa_enabled;
+    mfa.status.textContent = enabled
+      ? "Estado: activo. El inicio de sesión exige tu código de autenticador."
+      : "Estado: inactivo. Te recomendamos activarlo.";
+    const btn = document.getElementById("mfaSetupBtn");
+    btn.style.display = "inline-flex";
+    btn.textContent = enabled ? "Regenerar secreto" : "Configurar 2FA";
+    btn.onclick = setupMfa;
+    mfa.panel.style.display = "none";
+  } catch (_) {}
+  loadSessions();
+  loadAudit();
+}
+
+async function loadSessions() {
+  const list = document.getElementById("sessionsList");
+  try {
+    const res = await fetch(`${API}/auth/sessions`, { headers: authHeaders() });
+    if (res.status === 401) { window.location.href = "login.html"; throw new Error("no-auth"); }
+    const data = await res.json();
+    const sessions = Array.isArray(data.data) ? data.data : [];
+    if (!sessions.length) {
+      list.innerHTML = '<div style="color:var(--ec-text-muted);font-size:12.5px;">No hay sesiones activas.</div>';
+      return;
+    }
+    list.innerHTML = sessions.map((s) => {
+      const at = s.login_at ? new Date(s.login_at).toLocaleString() : "—";
+      const ua = (s.ua || "").slice(0, 42);
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--ec-border);border-radius:9px;background:var(--ec-bg);">
+        <div style="font-size:12px;line-height:1.5;">
+          <div><i class="fa-solid fa-desktop" style="margin-right:6px;color:var(--ec-text-muted);"></i>${ua || "Dispositivo"}</div>
+          <div style="color:var(--ec-text-muted);font-size:11px;">${at} · IP ${s.ip || "—"}</div>
+        </div>
+        <button class="ec-btn" data-jti="${s.jti}" style="width:auto;height:30px;padding:0 12px;background:#6c757d;">Revocar</button>
+      </div>`;
+    }).join("");
+    list.querySelectorAll("button[data-jti]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        try {
+          const res = await fetch(`${API}/auth/sessions/${b.dataset.jti}`, { method: "DELETE", headers: authHeaders() });
+          if (!res.ok) throw new Error("No se pudo revocar");
+          loadSessions();
+        } catch (err) {
+          Swal.fire({ icon: "error", title: "Error", text: err.message });
+        }
+      });
+    });
+  } catch (_) {}
+}
+
+async function setupMfa() {
+  try {
+    const res = await fetch(`${API}/auth/mfa/setup`, { method: "POST", headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Error");
+    mfa.secretEl.textContent = data.data.secret;
+    mfa.panel.style.display = "block";
+    mfa.codeEl.value = "";
+    mfa.codeEl.focus();
+    Swal.fire({ icon: "info", title: "Secreto generado", text: "Escanea el código en tu app autenticadora y confirma con un código de 6 dígitos." });
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "Error", text: err.message });
+  }
+}
+
+document.getElementById("mfaConfirmBtn").addEventListener("click", async () => {
+  const code = mfa.codeEl.value.trim();
+  if (code.length !== 6) return Swal.fire({ icon: "warning", title: "Código inválido", text: "Ingresa los 6 dígitos." });
+  try {
+    const res = await fetch(`${API}/auth/mfa/enable`, {
+      method: "POST", headers: authHeaders(), body: JSON.stringify({ code }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Error");
+    mfa.panel.style.display = "none";
+    await loadSecurity();
+    Swal.fire({ icon: "success", title: "2FA activado", text: "Tu cuenta ahora exige verificación en dos pasos." });
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "Error", text: err.message });
+  }
+});
+
+document.getElementById("mfaCancelBtn").addEventListener("click", () => {
+  mfa.panel.style.display = "none";
+});
+
+document.getElementById("secLogoutBtn").addEventListener("click", () => {
+  document.getElementById("logoutBtn").click();
+});
+
+function refreshJti() {
+  const rt = localStorage.getItem("ec-refresh");
+  if (!rt) return "";
+  try {
+    const payload = JSON.parse(atob(rt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload.jti || "";
+  } catch (_) { return ""; }
+}
+
+document.getElementById("secRevokeOthersBtn").addEventListener("click", async () => {
+  const keep_jti = refreshJti();
+  const confirmed = await Swal.fire({
+    title: "¿Cerrar otras sesiones?",
+    text: "Se revocarán todas las sesiones salvo este navegador.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Sí, cerrar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#dc3545",
+    cancelButtonColor: "#6c757d",
+  });
+  if (!confirmed.isConfirmed) return;
+  try {
+    const res = await fetch(`${API}/auth/sessions/revoke-others`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ keep_jti }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Error");
+    loadSessions();
+    Swal.fire({ icon: "success", title: "Sesiones cerradas", text: "Las otras sesiones fueron revocadas." });
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "Error", text: err.message });
+  }
+});
+
+const auditState = { page: 1, pageSize: 25 };
+
+async function loadAudit() {
+  const body = document.getElementById("auditBody");
+  const empty = document.getElementById("auditEmpty");
+  const params = new URLSearchParams({ page: auditState.page, page_size: auditState.pageSize });
+  const q = document.getElementById("auditQ").value.trim();
+  const action = document.getElementById("auditAction").value.trim();
+  const entity = document.getElementById("auditEntity").value.trim();
+  const from = document.getElementById("auditFrom").value;
+  const to = document.getElementById("auditTo").value;
+  if (q) params.set("q", q);
+  if (action) params.set("action", action);
+  if (entity) params.set("entity", entity);
+  if (from) params.set("fecha_desde", from);
+  if (to) params.set("fecha_hasta", to);
+  try {
+    const res = await fetch(`${API}/audit?${params}`, { headers: authHeaders() });
+    if (res.status === 401) { window.location.href = "login.html"; throw new Error("no-auth"); }
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.message || "Error");
+    const rows = payload.data || [];
+    empty.style.display = rows.length ? "none" : "block";
+    body.innerHTML = rows.map((e) => {
+      const at = e.created_at ? new Date(e.created_at).toLocaleString() : "—";
+      const meta = e.metadata || {};
+      const detail = meta.campos
+        ? `Campos: ${meta.campos.join(", ")}`
+        : meta.username
+          ? `Usuario: ${meta.username}`
+          : meta.jti
+            ? `jti: ${meta.jti}`
+            : meta.revoked != null
+              ? `Revocadas: ${meta.revoked}`
+              : e.entity_id != null
+                ? `Id: ${e.entity_id}`
+                : "—";
+      return `<tr>
+        <td style="white-space:nowrap;">${at}</td>
+        <td>${e.user_id != null ? `#${e.user_id}` : "—"}</td>
+        <td><code style="font-size:11.5px;">${e.action}</code></td>
+        <td>${e.entity || "—"}</td>
+        <td>${e.ip_address || "—"}</td>
+        <td style="color:var(--ec-text-muted);font-size:12px;">${detail}</td>
+      </tr>`;
+    }).join("");
+    const meta = payload.meta;
+    document.getElementById("auditMeta").textContent = meta
+      ? `${meta.total} registro(s) · página ${meta.page} de ${Math.max(meta.pages, 1)}`
+      : `${rows.length} registro(s)`;
+    document.getElementById("auditPrev").disabled = !meta || meta.page <= 1;
+    document.getElementById("auditNext").disabled = !meta || meta.page >= meta.pages;
+  } catch (_) {}
+}
+
+async function downloadAudit(format) {
+  const params = new URLSearchParams({ format });
+  const q = document.getElementById("auditQ").value.trim();
+  const action = document.getElementById("auditAction").value.trim();
+  const entity = document.getElementById("auditEntity").value.trim();
+  const from = document.getElementById("auditFrom").value;
+  const to = document.getElementById("auditTo").value;
+  if (q) params.set("q", q);
+  if (action) params.set("action", action);
+  if (entity) params.set("entity", entity);
+  if (from) params.set("fecha_desde", from);
+  if (to) params.set("fecha_hasta", to);
+  try {
+    const res = await fetch(`${API}/audit/export?${params}`, { headers: authHeaders() });
+    if (res.status === 401) { window.location.href = "login.html"; throw new Error("no-auth"); }
+    if (!res.ok) throw new Error("No se pudo exportar");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = format === "json" ? "auditoria.json" : "auditoria.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "Error", text: err.message });
+  }
+}
+
+function initAudit() {
+  document.getElementById("auditFilterBtn").addEventListener("click", () => { auditState.page = 1; loadAudit(); });
+  document.getElementById("auditClearBtn").addEventListener("click", () => {
+    ["auditQ", "auditAction", "auditEntity", "auditFrom", "auditTo"].forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+    auditState.page = 1;
+    loadAudit();
+  });
+  document.getElementById("auditPrev").addEventListener("click", () => { if (auditState.page > 1) { auditState.page -= 1; loadAudit(); } });
+  document.getElementById("auditNext").addEventListener("click", () => { auditState.page += 1; loadAudit(); });
+  document.getElementById("auditExportCsv").addEventListener("click", () => downloadAudit("csv"));
+  document.getElementById("auditExportJson").addEventListener("click", () => downloadAudit("json"));
+}
+
+initAudit();

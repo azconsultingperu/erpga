@@ -1,9 +1,9 @@
 """Repositorio genérico (Repository Pattern).
 
-Garantiza el aislamiento multi-tenant: todas las lecturas de entidades
-`TenantScopedMixin` se filtran automáticamente por el `tenant_id` del contexto
-actual (`current_tenant_id`). Esto imposibilita la fuga de datos entre
-instituciones a nivel de capa de persistencia.
+Mantiene el aislamiento multi-tenant: las lecturas de entidades
+`TenantScopedMixin` se filtran siempre por el `tenant_id` del contexto actual
+(`current_tenant_id`), así la capa de persistencia no mezcla datos entre
+instituciones.
 """
 from __future__ import annotations
 
